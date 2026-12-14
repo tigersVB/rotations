@@ -1,0 +1,1233 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>12U Tigers 4-2 Lineup & Live Scoreboard</title>
+<style>
+  :root {
+    --bg: #0f172a;
+    --card: #1e293b;
+    --court: #d97706;
+    --court-line: #ffffff;
+    --accent: #38bdf8;
+    --text: #f8fafc;
+    --muted: #94a3b8;
+    --core: #10b981;
+    --sub: #f59e0b;
+    --set-color: #a855f7;
+    --danger: #ef4444;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { margin: 0; background: var(--bg); color: var(--text); padding: 12px; }
+  h1 { font-size: 1.2rem; margin: 0 0 10px 0; text-align: center; color: var(--accent); }
+  
+  /* Scoreboard Styles */
+  .scoreboard {
+    max-width: 980px; margin: 0 auto 12px auto; background: var(--card);
+    border: 2px solid #334155; border-radius: 12px; padding: 12px;
+    display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px;
+  }
+  .team-box {
+    display: flex; flex-direction: column; align-items: center; gap: 6px;
+  }
+  .team-label { font-size: 0.85rem; font-weight: 800; letter-spacing: 1px; text-transform: uppercase; }
+  .opp-name-input {
+    background: #0f172a; color: #f87171; border: 1px solid #475569;
+    border-radius: 6px; padding: 3px 6px; font-size: 0.85rem; font-weight: 800;
+    text-align: center; text-transform: uppercase; letter-spacing: 0.5px;
+    width: 100%; max-width: 185px;
+  }
+  .opp-name-input:focus { outline: none; border-color: #f87171; }
+  .score-num { font-size: 2.3rem; font-weight: 900; line-height: 1; }
+  .tigers-score { color: var(--core); }
+  .opp-score { color: #f87171; }
+  .point-btn {
+    width: 100%; max-width: 190px; padding: 12px 10px; font-size: 0.92rem;
+    font-weight: 800; border-radius: 10px; box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .btn-tigers { background: var(--core); color: #0f172a; }
+  .btn-opp { background: var(--danger); color: #ffffff; }
+  .score-center {
+    display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center;
+  }
+  .serve-pill {
+    font-size: 0.75rem; font-weight: 800; padding: 4px 10px; border-radius: 999px;
+    text-transform: uppercase; letter-spacing: 0.5px;
+  }
+  .pill-tigers { background: rgba(16, 185, 129, 0.2); color: #34d399; border: 1px solid #10b981; }
+  .pill-opp { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid #ef4444; }
+  
+  /* Set Summary Strip */
+  .set-history-strip {
+    display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; font-size: 0.72rem;
+  }
+  .set-chip {
+    background: #0f172a; border: 1px solid #334155; padding: 2px 7px; border-radius: 5px; color: var(--muted);
+  }
+  .set-chip.won { border-color: #10b981; color: #34d399; font-weight: 700; }
+  .set-chip.lost { border-color: #ef4444; color: #fca5a5; font-weight: 700; }
+
+  .match-action-row { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .end-set-btn {
+    background: var(--set-color); color: #ffffff; font-size: 0.78rem; font-weight: 800;
+    padding: 7px 11px; border-radius: 8px; box-shadow: 0 2px 6px rgba(168, 85, 247, 0.4);
+  }
+  .snap-btn {
+    background: #0284c7; color: #ffffff; font-size: 0.78rem; font-weight: 800;
+    padding: 7px 11px; border-radius: 8px; box-shadow: 0 2px 6px rgba(2, 132, 199, 0.4);
+  }
+  .mini-controls { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  .mini-btn { background: #334155; color: #e2e8f0; font-size: 0.72rem; padding: 5px 8px; border-radius: 6px; }
+
+  /* Serve Cap Control Row */
+  .serve-cap-box {
+    display: flex; align-items: center; justify-content: center; gap: 6px;
+    background: #0f172a; border: 1px solid #334155; padding: 5px 9px; border-radius: 8px;
+    font-size: 0.75rem; margin-top: 2px; flex-wrap: wrap;
+  }
+  .switch {
+    position: relative; display: inline-block; width: 34px; height: 18px;
+  }
+  .switch input { opacity: 0; width: 0; height: 0; }
+  .slider {
+    position: absolute; cursor: pointer; inset: 0; background-color: #475569;
+    transition: .25s; border-radius: 18px;
+  }
+  .slider:before {
+    position: absolute; content: ""; height: 12px; width: 12px; left: 3px; bottom: 3px;
+    background-color: white; transition: .25s; border-radius: 50%;
+  }
+  input:checked + .slider { background-color: var(--accent); }
+  input:checked + .slider:before { transform: translateX(16px); }
+  .cap-input {
+    width: 38px; background: #1e293b; color: white; border: 1px solid #475569;
+    border-radius: 4px; padding: 2px 4px; text-align: center; font-weight: 800; font-size: 0.78rem;
+  }
+  .cap-input:disabled { opacity: 0.4; }
+  .run-badge {
+    background: #1e293b; color: var(--accent); font-weight: 800;
+    padding: 2px 6px; border-radius: 4px; border: 1px solid #334155;
+  }
+  .run-badge.maxed {
+    background: #7f1d1d; color: #fecaca; border-color: #ef4444;
+  }
+
+  /* Alert Banners */
+  .alert-banner {
+    display: none; max-width: 980px; margin: 0 auto 10px auto;
+    border-radius: 10px; padding: 10px 14px; align-items: center;
+    justify-content: space-between; gap: 10px; flex-wrap: wrap;
+  }
+  .alert-banner.visible { display: flex; }
+  .halfset-banner {
+    background: linear-gradient(90deg, #b45309, #d97706);
+    border: 2px solid #fde68a; color: #ffffff;
+    box-shadow: 0 4px 12px rgba(217, 119, 6, 0.4);
+  }
+  .servecap-banner {
+    background: linear-gradient(90deg, #0369a1, #0284c7);
+    border: 2px solid #bae6fd; color: #ffffff;
+    box-shadow: 0 4px 12px rgba(2, 132, 199, 0.45);
+  }
+  .alert-text { font-size: 0.88rem; font-weight: 800; }
+  .alert-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .banner-primary-btn { background: #ffffff; color: #0f172a; font-size: 0.78rem; padding: 6px 10px; font-weight: 800; }
+  .banner-secondary-btn { background: #fef3c7; color: #0f172a; font-size: 0.78rem; padding: 6px 10px; font-weight: 800; }
+  .banner-dismiss-btn { background: rgba(15, 23, 42, 0.45); color: #ffffff; font-size: 0.78rem; padding: 6px 10px; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; gap: 10px; justify-content: center;
+    background: var(--card); padding: 10px; border-radius: 12px; margin: 0 auto 14px auto; max-width: 980px;
+  }
+  .btn-group { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; }
+  button {
+    background: #334155; color: white; border: none; padding: 9px 13px;
+    border-radius: 8px; font-weight: 600; font-size: 0.9rem; cursor: pointer;
+  }
+  button:active { transform: scale(0.97); }
+  button.active { background: var(--accent); color: #0f172a; }
+  button.mode-active { background: var(--core); color: #0f172a; }
+  button.set-active { background: var(--set-color); color: #ffffff; }
+  .layout-grid {
+    display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 980px; margin: 0 auto;
+  }
+  @media(min-width: 768px) { .layout-grid { grid-template-columns: 1.4fr 1fr; } }
+  .court-wrap {
+    background: var(--card); padding: 14px 14px 44px 14px; border-radius: 12px;
+    display: flex; flex-direction: column; align-items: center;
+  }
+  .net {
+    width: 100%; max-width: 440px; text-align: center; font-weight: 800;
+    letter-spacing: 3px; padding: 6px; background: #0f172a; border-radius: 6px 6px 0 0;
+    border-bottom: 4px solid white; font-size: 0.85rem;
+  }
+  .court {
+    position: relative; width: 100%; max-width: 440px; height: 420px;
+    background: var(--court); border: 4px solid var(--court-line); border-top: none;
+    border-radius: 0 0 6px 6px; overflow: visible;
+  }
+  .zone-watermark {
+    position: absolute; font-size: 2.4rem; font-weight: 900;
+    color: rgba(255,255,255,0.22); transform: translate(-50%, -50%);
+    pointer-events: none; user-select: none;
+  }
+  .court-grid-lines {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .player-token {
+    position: absolute; width: 96px; transform: translate(-50%, -50%);
+    background: #0f172a; border: 2px solid white; border-radius: 9px;
+    padding: 5px 4px; text-align: center; transition: all 0.35s ease;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.45); z-index: 5;
+  }
+  .player-token.core { border-color: var(--core); }
+  .player-token.setter { background: #1d4ed8; }
+  .p-role { font-size: 0.66rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
+  .p-name { font-size: 0.8rem; font-weight: 800; margin: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .p-zone { font-size: 0.62rem; color: var(--muted); }
+  .arrow-layer {
+    position: absolute; inset: 0; width: 100%; height: 100%;
+    pointer-events: none; z-index: 4; overflow: visible;
+  }
+  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .panel { background: var(--card); padding: 14px; border-radius: 12px; }
+  .panel h2 { font-size: 1rem; margin: 0 0 10px 0; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
+  
+  /* Sub Counter Pill */
+  .sub-counter-wrap { display: flex; align-items: center; gap: 6px; }
+  .sub-counter-pill {
+    font-size: 0.76rem; font-weight: 800; padding: 3px 8px; border-radius: 999px;
+    background: #334155; color: #f8fafc; border: 1px solid #475569;
+  }
+  .sub-counter-pill.warn { background: #b45309; color: #fef3c7; border-color: #f59e0b; }
+  .sub-counter-pill.limit { background: #b91c1c; color: #fee2e2; border-color: #ef4444; }
+
+  .sub-row {
+    display: flex; justify-content: space-between; align-items: center;
+    padding: 7px 0; border-bottom: 1px solid #334155; font-size: 0.84rem;
+  }
+  .sub-row:last-child { border-bottom: none; }
+  .swap-btn { padding: 5px 10px; font-size: 0.78rem; background: var(--sub); color: #0f172a; }
+  .bulk-sub-btns { display: flex; flex-direction: column; gap: 7px; margin-top: 10px; }
+  select {
+    background: #0f172a; color: white; border: 1px solid #475569;
+    padding: 6px; border-radius: 6px; font-size: 0.82rem; width: 100%; margin-top: 4px;
+  }
+  .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .jersey-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+  .jersey-item {
+    display: flex; align-items: center; justify-content: space-between;
+    background: #0f172a; padding: 5px 8px; border-radius: 6px; border: 1px solid #334155;
+    font-size: 0.8rem;
+  }
+  .jersey-item input {
+    width: 44px; background: #1e293b; color: white; border: 1px solid #475569;
+    border-radius: 4px; padding: 3px 4px; text-align: center; font-weight: 700; font-size: 0.82rem;
+  }
+  .badge { font-size: 0.68rem; padding: 2px 5px; border-radius: 4px; background: #334155; }
+  .sr-switch-badge {
+    background: #f59e0b; color: #0f172a; font-weight: 800; font-size: 0.75rem;
+    padding: 3px 8px; border-radius: 6px; margin-left: 6px;
+  }
+  .reset-btn {
+    background: #475569; color: #f8fafc; font-size: 0.7rem; padding: 4px 7px; border-radius: 5px;
+  }
+  .sync-btn {
+    width: 100%; margin-top: 10px; background: #475569; color: #f8fafc;
+    font-size: 0.78rem; padding: 7px 10px; border-radius: 6px;
+  }
+
+  /* Recap Preview Modal for iPad Save Image fallback */
+  .recap-modal {
+    display: none; position: fixed; inset: 0; background: rgba(15, 23, 42, 0.88);
+    z-index: 999; align-items: center; justify-content: center; padding: 16px;
+  }
+  .recap-modal.visible { display: flex; }
+  .recap-card-wrap {
+    background: var(--card); border: 2px solid var(--accent); border-radius: 14px;
+    padding: 16px; max-width: 460px; width: 100%; text-align: center;
+  }
+  .recap-card-wrap img {
+    width: 100%; border-radius: 10px; border: 1px solid #475569; margin: 10px 0;
+  }
+</style>
+</head>
+<body>
+
+<h1>🏐 12U Tigers 4-2 Lineup & Live Rotation Board</h1>
+
+<!-- LIVE SCOREBOARD -->
+<div class="scoreboard">
+  <div class="team-box">
+    <span class="team-label" style="color:var(--core); padding: 4px 0;">🐯 Tigers</span>
+    <div class="score-num tigers-score" id="score-tigers">0</div>
+    <button class="point-btn btn-tigers" onclick="scorePoint('tigers')">+ Tigers Point</button>
+  </div>
+
+  <div class="score-center">
+    <div id="serve-indicator" class="serve-pill pill-tigers">🏐 Tigers Serving</div>
+    <div class="set-history-strip" id="set-history-strip"></div>
+    <div style="font-size:0.78rem; color:var(--muted);" id="last-action-note">Tap point button to auto-advance</div>
+
+    <!-- END SET & SAVE RECAP BUTTONS -->
+    <div class="match-action-row">
+      <button class="end-set-btn" id="end-set-btn" onclick="endCurrentSet()">🏁 End Set 1 → Set 2</button>
+      <button class="snap-btn" onclick="saveMatchRecapImage()">📸 Save Match Recap</button>
+    </div>
+
+    <!-- SERVE CAP TOGGLE & MAX INPUT -->
+    <div class="serve-cap-box">
+      <label class="switch">
+        <input type="checkbox" id="cap-toggle" onchange="toggleServeCap()">
+        <span class="slider"></span>
+      </label>
+      <span style="font-weight:700;">Serve Cap:</span>
+      <input type="number" id="cap-max-input" class="cap-input" min="1" max="25" value="5" disabled oninput="updateCapMax(this.value)">
+      <span class="run-badge" id="serve-run-badge" style="display:none;">Run: 0 / 5</span>
+    </div>
+
+    <div class="mini-controls">
+      <button class="mini-btn" onclick="undoLastPoint()">↩ Undo</button>
+      <button class="mini-btn" onclick="resetSetScore()">Reset Set 0–0</button>
+      <button class="mini-btn" onclick="resetMatchScores()">New Match</button>
+    </div>
+  </div>
+
+  <div class="team-box">
+    <input type="text" id="opp-name-input" class="opp-name-input" value="Opponent" placeholder="Opponent Name" oninput="updateOpponentName(this.value)">
+    <div class="score-num opp-score" id="score-opp">0</div>
+    <button class="point-btn btn-opp" id="btn-opp-point" onclick="scorePoint('opp')">+ Opponent Point</button>
+  </div>
+</div>
+
+<!-- SERVE CAP REACHED BANNER -->
+<div class="alert-banner servecap-banner" id="servecap-banner">
+  <div class="alert-text" id="servecap-text">🛑 Server hit max serves! Ready to rotate?</div>
+  <div class="alert-actions">
+    <button class="banner-primary-btn" id="servecap-next-btn" onclick="advanceNextRotationFromCap()">Next Rotation</button>
+    <button class="banner-dismiss-btn" onclick="dismissServeCapBanner()">Dismiss</button>
+  </div>
+</div>
+
+<!-- HALF-SET REMINDER BANNER -->
+<div class="alert-banner halfset-banner" id="halfset-banner">
+  <div class="alert-text" id="halfset-text">⚡ Half-Set Mark Reached! Ready to swap your main pairs?</div>
+  <div class="alert-actions">
+    <button class="banner-primary-btn" onclick="swapFromBanner(false)">⚡ Swap All 4 Pairs</button>
+    <button class="banner-secondary-btn" onclick="swapFromBanner(true)">🏐 Swap All Except Server</button>
+    <button class="banner-dismiss-btn" onclick="dismissHalfSetBanner()">Dismiss</button>
+  </div>
+</div>
+
+<!-- SET / ROTATION / ALIGNMENT CONTROLS -->
+<div class="controls">
+  <div class="btn-group" id="set-buttons">
+    <button id="btn-set1" class="set-active" onclick="selectSet(1)">Set 1</button>
+    <button id="btn-set2" onclick="selectSet(2)">Set 2</button>
+    <button id="btn-set3" onclick="selectSet(3)">Set 3</button>
+  </div>
+  <div class="btn-group" id="rot-buttons">
+    <button onclick="setRotation(1)" class="active">Rot 1</button>
+    <button onclick="setRotation(2)">Rot 2</button>
+    <button onclick="setRotation(3)">Rot 3</button>
+    <button onclick="setRotation(4)">Rot 4</button>
+    <button onclick="setRotation(5)">Rot 5</button>
+    <button onclick="setRotation(6)">Rot 6</button>
+  </div>
+  <div class="btn-group">
+    <button id="btn-serve" class="mode-active" onclick="setMode('serve')">Serve Alignment</button>
+    <button id="btn-sr" onclick="setMode('sr')">Serve Receive</button>
+  </div>
+</div>
+
+<div class="layout-grid">
+  <div class="court-wrap">
+    <div class="net" id="net-banner">SET 1 — NET (ZONES 4 – 3 – 2)</div>
+    <div class="court" id="court"></div>
+    <div style="margin-top:36px; font-size:0.85rem; color:var(--text); text-align:center;" id="rot-note"></div>
+  </div>
+
+  <div class="sidebar">
+    <div class="panel">
+      <h2>
+        <span>🔄 Quick Sub Pairs</span>
+        <span class="sub-counter-wrap">
+          <span class="sub-counter-pill" id="sub-counter-pill">Subs: 0 / 12</span>
+          <button class="reset-btn" onclick="resetSubCount()">Reset</button>
+        </span>
+      </h2>
+      <div id="sub-pairs"></div>
+      <div class="bulk-sub-btns">
+        <button style="width:100%; background:#10b981; color:#0f172a; font-weight:800;" onclick="swapMainPairs(false)">⚡ Swap All 4 Main Pairs</button>
+        <button style="width:100%; background:#38bdf8; color:#0f172a; font-weight:800;" onclick="swapMainPairs(true)">🏐 Swap All Except Server (Zone 1)</button>
+      </div>
+    </div>
+
+    <div class="panel">
+      <h2 id="starter-heading">📋 Set 1 — Rotation 1 Starting Spots</h2>
+      <div class="setup-grid" id="starter-selects"></div>
+      <button class="sync-btn" id="sync-prev-set-btn" style="display:none;" onclick="syncFromPreviousSet(true)">🔄 Copy Current Set 1 On-Court Lineup</button>
+    </div>
+
+    <div class="panel">
+      <h2>
+        <span>👕 Jersey Numbers (Auto-Saved)</span>
+        <button class="reset-btn" onclick="resetAllData()">Reset Defaults</button>
+      </h2>
+      <div class="jersey-grid" id="jersey-inputs"></div>
+    </div>
+  </div>
+</div>
+
+<!-- RECAP IMAGE PREVIEW MODAL (FOR IPAD LONG-PRESS / SAVE TO PHOTOS) -->
+<div class="recap-modal" id="recap-modal">
+  <div class="recap-card-wrap">
+    <h2 style="margin:0; font-size:1.05rem; color:var(--accent);">📸 Match Recap Ready</h2>
+    <p style="font-size:0.8rem; color:var(--muted); margin:6px 0;">Press and hold the image below and tap <strong>Save to Photos</strong> to save to your Camera Roll.</p>
+    <img id="recap-preview-img" alt="Match Recap Scorecard">
+    <button style="width:100%; background:var(--accent); color:#0f172a; font-weight:800;" onclick="closeRecapModal()">Done</button>
+  </div>
+</div>
+
+<script>
+const DEFAULT_ROSTER = [
+  { id: 'S1', name: 'Georgia', pos: 'S', num: '' },
+  { id: 'S2', name: 'Macey', pos: 'S', num: '' },
+  { id: 'S3', name: 'Mackenzie E.', pos: 'S', num: '' },
+  { id: 'S4', name: 'Ruby', pos: 'S', num: '' },
+  { id: 'OH1', name: 'Maci', pos: 'OH', core: true, num: '' },
+  { id: 'OH2', name: 'Ella', pos: 'OH', num: '' },
+  { id: 'OH3', name: 'Kennedy', pos: 'OH', num: '' },
+  { id: 'M1', name: 'Mikayla', pos: 'M', core: true, num: '' },
+  { id: 'M2', name: 'Sophia', pos: 'M', num: '' },
+  { id: 'M3', name: 'Zoey', pos: 'M', num: '' },
+  { id: 'M4', name: 'MacKenzie O.', pos: 'M', num: '' }
+];
+
+const DEFAULT_LINEUPS = {
+  1: ['OH3', 'S3', 'M1', 'OH1', 'S1', 'M3'],
+  2: ['OH2', 'S2', 'M1', 'OH1', 'S4', 'M2'],
+  3: ['OH3', 'S3', 'M1', 'OH1', 'S1', 'M3']
+};
+
+let ROSTER = JSON.parse(localStorage.getItem('vb12u_roster')) || JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+let setLineups = JSON.parse(localStorage.getItem('vb12u_lineups')) || JSON.parse(JSON.stringify(DEFAULT_LINEUPS));
+let serveCapSettings = JSON.parse(localStorage.getItem('vb12u_servecap')) || { enabled: false, max: 5 };
+
+let opponentName = 'Opponent';
+let currentSet = 1;
+let currentRot = 1;
+let currentMode = 'serve';
+let setInitialized = { 1: true, 2: false, 3: false };
+let setCompleted = { 1: false, 2: false, 3: false };
+
+let scores = {
+  1: { tigers: 0, opp: 0 },
+  2: { tigers: 0, opp: 0 },
+  3: { tigers: 0, opp: 0 }
+};
+let subCounts = { 1: 0, 2: 0, 3: 0 };
+let currentServeRun = 0;
+let serveCapBannerVisible = false;
+let halfSetAlerted = { 1: false, 2: false, 3: false };
+let halfSetDismissed = { 1: false, 2: false, 3: false };
+let historyStack = [];
+
+let pairs = [
+  { ids: ['S1', 'S4'], main: true },
+  { ids: ['S3', 'S2'], main: true },
+  { ids: ['OH3', 'OH2'], main: true },
+  { ids: ['M3', 'M2'], main: true },
+  { ids: ['M1', 'M4'], main: false }
+];
+
+const PDF_LAYOUTS = {
+  1: {
+    serve: { 4: { x: 17, y: 18 }, 3: { x: 46, y: 18 }, 2: { x: 68, y: 18 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    sr: { 4: { x: 35, y: 34 }, 3: { x: 64, y: 34 }, 2: { x: 68, y: 12 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
+    arrows: { serve: [], sr: [] }
+  },
+  2: {
+    serve: { 4: { x: 17, y: 15 }, 3: { x: 25, y: 34 }, 2: { x: 52, y: 34 }, 5: { x: 17, y: 72 }, 6: { x: 54, y: 58 }, 1: { x: 83, y: 106 } },
+    sr: { 4: { x: 17, y: 13 }, 3: { x: 35, y: 35 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
+    arrows: {
+      serve: [{ x1: 29, y1: 15, x2: 72, y2: 15, type: 'single' }],
+      sr: [{ x1: 29, y1: 13, x2: 72, y2: 13, type: 'single' }]
+    }
+  },
+  3: {
+    serve: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 15 }, 2: { x: 66, y: 35 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    sr: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 13 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 58 }, 1: { x: 83, y: 74 } },
+    arrows: {
+      serve: [
+        { x1: 61, y1: 15, x2: 75, y2: 15, type: 'single' },
+        { x1: 46, y1: 35, x2: 55, y2: 35, type: 'double' }
+      ],
+      sr: [{ x1: 61, y1: 13, x2: 75, y2: 13, type: 'single' }]
+    },
+    srSwitch: true
+  },
+  4: {
+    serve: { 4: { x: 17, y: 18 }, 3: { x: 46, y: 18 }, 2: { x: 68, y: 18 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    sr: { 4: { x: 35, y: 34 }, 3: { x: 64, y: 34 }, 2: { x: 68, y: 12 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
+    arrows: { serve: [], sr: [] }
+  },
+  5: {
+    serve: { 4: { x: 17, y: 15 }, 3: { x: 25, y: 34 }, 2: { x: 52, y: 34 }, 5: { x: 17, y: 72 }, 6: { x: 54, y: 58 }, 1: { x: 83, y: 106 } },
+    sr: { 4: { x: 17, y: 13 }, 3: { x: 35, y: 35 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
+    arrows: {
+      serve: [{ x1: 29, y1: 15, x2: 72, y2: 15, type: 'single' }],
+      sr: [{ x1: 29, y1: 13, x2: 72, y2: 13, type: 'single' }]
+    }
+  },
+  6: {
+    serve: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 15 }, 2: { x: 66, y: 35 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    sr: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 13 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 58 }, 1: { x: 83, y: 74 } },
+    arrows: {
+      serve: [
+        { x1: 61, y1: 15, x2: 75, y2: 15, type: 'single' },
+        { x1: 46, y1: 35, x2: 55, y2: 35, type: 'double' }
+      ],
+      sr: [{ x1: 61, y1: 13, x2: 75, y2: 13, type: 'single' }]
+    },
+    srSwitch: true
+  }
+};
+
+function saveState() {
+  localStorage.setItem('vb12u_roster', JSON.stringify(ROSTER));
+  localStorage.setItem('vb12u_lineups', JSON.stringify(setLineups));
+  localStorage.setItem('vb12u_servecap', JSON.stringify(serveCapSettings));
+}
+
+function getPlayer(id) {
+  return ROSTER.find(p => p.id === id);
+}
+
+function formatName(p) {
+  return p.num ? `#${p.num} ${p.name}` : p.name;
+}
+
+function getLineupZ1toZ6() {
+  return setLineups[currentSet];
+}
+
+function getActiveLineupForRot(rot) {
+  let arr = [...getLineupZ1toZ6()];
+  for (let i = 1; i < rot; i++) {
+    const z1 = arr.shift();
+    arr.push(z1);
+  }
+  return { 1: arr[0], 2: arr[1], 3: arr[2], 4: arr[3], 5: arr[4], 6: arr[5] };
+}
+
+function updateOpponentName(val) {
+  opponentName = val.trim() || 'Opponent';
+  document.getElementById('btn-opp-point').innerText = `+ ${opponentName} Point`;
+}
+
+function syncFromPreviousSet(manualClick = false, targetSet = currentSet) {
+  if (targetSet === 2) {
+    setLineups[2] = [...setLineups[1]];
+    setInitialized[2] = true;
+  } else if (targetSet === 3) {
+    setLineups[3] = [...setLineups[2]];
+    setInitialized[3] = true;
+  }
+  saveState();
+  if (manualClick) {
+    document.getElementById('last-action-note').innerText =
+      `Copied Set ${targetSet - 1} ending lineup into Set ${targetSet}`;
+    updateAll();
+  }
+}
+
+/* End Set & Advance */
+function endCurrentSet() {
+  setCompleted[currentSet] = true;
+  const tScore = scores[currentSet].tigers;
+  const oScore = scores[currentSet].opp;
+  const resultLabel = tScore > oScore ? 'Tigers Win' : (oScore > tScore ? `${opponentName} Wins` : 'Tie');
+
+  if (currentSet < 3) {
+    const finishedSet = currentSet;
+    const nextSet = currentSet + 1;
+    syncFromPreviousSet(false, nextSet);
+    currentSet = nextSet;
+    currentRot = 1;
+    currentMode = 'serve';
+    currentServeRun = 0;
+    serveCapBannerVisible = false;
+    document.getElementById('last-action-note').innerText =
+      `Set ${finishedSet} ended (${tScore}–${oScore}, ${resultLabel}) → Set ${nextSet} ready`;
+    syncControlHighlights();
+    updateAll();
+  } else {
+    document.getElementById('last-action-note').innerText =
+      `🏁 Match Complete! Set 3 final: ${tScore}–${oScore} (${resultLabel})`;
+    renderScoreboard();
+  }
+}
+
+/* Generate Match Recap Image for iPad Camera Roll */
+async function saveMatchRecapImage() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 900;
+  canvas.height = 620;
+  const ctx = canvas.getContext('2d');
+
+  // Background
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // Outer Card Border
+  ctx.strokeStyle = '#38bdf8';
+  ctx.lineWidth = 6;
+  ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+
+  // Header
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 34px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText('12U TIGERS VOLLEYBALL — MATCH RECAP', canvas.width / 2, 85);
+
+  // Date subtitle
+  const todayStr = new Date().toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '600 20px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText(todayStr, canvas.width / 2, 120);
+
+  // Matchup Banner
+  ctx.fillStyle = '#1e293b';
+  ctx.fillRect(54, 145, canvas.width - 108, 85);
+  ctx.fillStyle = '#10b981';
+  ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'right';
+  ctx.fillText('🐯 TIGERS', canvas.width / 2 - 45, 198);
+
+  ctx.fillStyle = '#f8fafc';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.fillText('VS', canvas.width / 2, 196);
+
+  ctx.fillStyle = '#f87171';
+  ctx.font = 'bold 32px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'left';
+  ctx.fillText(opponentName.toUpperCase(), canvas.width / 2 + 45, 198);
+
+  // Set-by-Set Rows
+  let tigersSetsWon = 0;
+  let oppSetsWon = 0;
+
+  [1, 2, 3].forEach((s, idx) => {
+    const y = 275 + idx * 80;
+    const t = scores[s].tigers;
+    const o = scores[s].opp;
+    const played = setCompleted[s] || t > 0 || o > 0;
+
+    if (played && t > o) tigersSetsWon++;
+    if (played && o > t) oppSetsWon++;
+
+    ctx.fillStyle = '#1e293b';
+    ctx.fillRect(54, y - 42, canvas.width - 108, 62);
+
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = 'bold 24px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.textAlign = 'left';
+    ctx.fillText(`SET ${s}`, 85, y - 3);
+
+    ctx.textAlign = 'center';
+    ctx.font = '900 30px -apple-system, BlinkMacSystemFont, sans-serif';
+    ctx.fillStyle = played ? '#ffffff' : '#64748b';
+    ctx.fillText(played ? `${t}  –  ${o}` : '—', canvas.width / 2, y - 1);
+
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 22px -apple-system, BlinkMacSystemFont, sans-serif';
+    if (!played) {
+      ctx.fillStyle = '#64748b';
+      ctx.fillText('Not Played', canvas.width - 85, y - 3);
+    } else if (t > o) {
+      ctx.fillStyle = '#10b981';
+      ctx.fillText('TIGERS WIN', canvas.width - 85, y - 3);
+    } else if (o > t) {
+      ctx.fillStyle = '#f87171';
+      ctx.fillText(`${opponentName.toUpperCase()} WIN`, canvas.width - 85, y - 3);
+    } else {
+      ctx.fillStyle = '#fbbf24';
+      ctx.fillText('TIED', canvas.width - 85, y - 3);
+    }
+  });
+
+  // Overall Match Footer
+  ctx.fillStyle = '#38bdf8';
+  ctx.font = 'bold 26px -apple-system, BlinkMacSystemFont, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(`SETS WON:  Tigers ${tigersSetsWon}  —  ${opponentName} ${oppSetsWon}`, canvas.width / 2, 545);
+
+  const dataUrl = canvas.toDataURL('image/png');
+
+  // Try iOS Share Sheet first (allows direct "Save Image" to Camera Roll on iPad)
+  try {
+    const res = await fetch(dataUrl);
+    const blob = await res.blob();
+    const file = new File([blob], `Tigers-vs-${opponentName.replace(/\s+/g, '-')}.png`, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      await navigator.share({
+        files: [file],
+        title: `12U Tigers vs ${opponentName}`,
+        text: `Match Recap: Tigers vs ${opponentName}`
+      });
+      return;
+    }
+  } catch (err) {
+    // Fallback to preview modal if share sheet is dismissed or unsupported
+  }
+
+  // Fallback modal so user can long-press -> Save to Photos on iPad
+  document.getElementById('recap-preview-img').src = dataUrl;
+  document.getElementById('recap-modal').classList.add('visible');
+}
+
+function closeRecapModal() {
+  document.getElementById('recap-modal').classList.remove('visible');
+}
+
+/* Serve Cap Controls & Alerts */
+function toggleServeCap() {
+  serveCapSettings.enabled = document.getElementById('cap-toggle').checked;
+  if (!serveCapSettings.enabled) {
+    serveCapBannerVisible = false;
+  }
+  saveState();
+  renderServeCapUI();
+}
+
+function updateCapMax(val) {
+  const parsed = parseInt(val, 10);
+  if (!isNaN(parsed) && parsed >= 1) {
+    serveCapSettings.max = parsed;
+    saveState();
+    renderServeCapUI();
+  }
+}
+
+function renderServeCapUI() {
+  const toggle = document.getElementById('cap-toggle');
+  const input = document.getElementById('cap-max-input');
+  const badge = document.getElementById('serve-run-badge');
+  const banner = document.getElementById('servecap-banner');
+
+  toggle.checked = serveCapSettings.enabled;
+  input.disabled = !serveCapSettings.enabled;
+  input.value = serveCapSettings.max;
+
+  if (serveCapSettings.enabled && currentMode === 'serve') {
+    badge.style.display = 'inline-block';
+    badge.innerText = `Run: ${currentServeRun} / ${serveCapSettings.max}`;
+    badge.className = 'run-badge' + (currentServeRun >= serveCapSettings.max ? ' maxed' : '');
+  } else {
+    badge.style.display = 'none';
+  }
+
+  if (serveCapSettings.enabled && serveCapBannerVisible) {
+    const zonesMap = getActiveLineupForRot(currentRot);
+    const serverName = formatName(getPlayer(zonesMap[1]));
+    const nextRot = currentRot === 6 ? 1 : currentRot + 1;
+    document.getElementById('servecap-text').innerText =
+      `🛑 ${serverName} hit ${serveCapSettings.max} serves in a row! Choose next rotation:`;
+    document.getElementById('servecap-next-btn').innerText = `Advance to Rot ${nextRot}`;
+    banner.classList.add('visible');
+  } else {
+    banner.classList.remove('visible');
+  }
+}
+
+function advanceNextRotationFromCap() {
+  const nextRot = currentRot === 6 ? 1 : currentRot + 1;
+  currentRot = nextRot;
+  currentMode = 'serve';
+  currentServeRun = 0;
+  serveCapBannerVisible = false;
+  document.getElementById('last-action-note').innerText = `Serve cap reached — Advanced to Rot ${currentRot}`;
+  syncControlHighlights();
+  renderScoreboard();
+  renderServeCapUI();
+  renderCourt();
+}
+
+function dismissServeCapBanner() {
+  serveCapBannerVisible = false;
+  renderServeCapUI();
+}
+
+function checkHalfSetMilestone() {
+  const threshold = currentSet === 3 ? 8 : 12;
+  const tScore = scores[currentSet].tigers;
+  const oScore = scores[currentSet].opp;
+  if ((tScore >= threshold || oScore >= threshold) && !halfSetDismissed[currentSet]) {
+    halfSetAlerted[currentSet] = true;
+  }
+  renderHalfSetBanner();
+}
+
+function renderHalfSetBanner() {
+  const banner = document.getElementById('halfset-banner');
+  const threshold = currentSet === 3 ? 8 : 12;
+  if (halfSetAlerted[currentSet] && !halfSetDismissed[currentSet]) {
+    document.getElementById('halfset-text').innerText =
+      `⚡ Set ${currentSet} reached ${threshold} pts (${scores[currentSet].tigers}–${scores[currentSet].opp}) — Midway Sub Alert!`;
+    banner.classList.add('visible');
+  } else {
+    banner.classList.remove('visible');
+  }
+}
+
+function dismissHalfSetBanner() {
+  halfSetDismissed[currentSet] = true;
+  renderHalfSetBanner();
+}
+
+function swapFromBanner(skipServer) {
+  swapMainPairs(skipServer);
+  halfSetDismissed[currentSet] = true;
+  renderHalfSetBanner();
+}
+
+function scorePoint(winner) {
+  historyStack.push({
+    set: currentSet,
+    tigers: scores[currentSet].tigers,
+    opp: scores[currentSet].opp,
+    rot: currentRot,
+    mode: currentMode,
+    serveRun: currentServeRun,
+    capBanner: serveCapBannerVisible,
+    alerted: halfSetAlerted[currentSet],
+    dismissed: halfSetDismissed[currentSet]
+  });
+
+  if (winner === 'tigers') {
+    scores[currentSet].tigers += 1;
+    if (currentMode === 'sr') {
+      currentRot = currentRot === 6 ? 1 : currentRot + 1;
+      currentMode = 'serve';
+      currentServeRun = 1;
+      serveCapBannerVisible = serveCapSettings.enabled && currentServeRun >= serveCapSettings.max;
+      document.getElementById('last-action-note').innerText = `Side-out! Rotated to Rot ${currentRot} (Serve)`;
+    } else {
+      currentServeRun += 1;
+      if (serveCapSettings.enabled && currentServeRun >= serveCapSettings.max) {
+        serveCapBannerVisible = true;
+        document.getElementById('last-action-note').innerText = `⚠️ Serve cap (${serveCapSettings.max}) reached in Rot ${currentRot}!`;
+      } else {
+        document.getElementById('last-action-note').innerText = `Tigers hold serve — Stay in Rot ${currentRot}`;
+      }
+    }
+  } else {
+    scores[currentSet].opp += 1;
+    currentServeRun = 0;
+    serveCapBannerVisible = false;
+    if (currentMode === 'serve') {
+      currentMode = 'sr';
+      document.getElementById('last-action-note').innerText = `${opponentName} side-out — Switched to Serve Receive (Rot ${currentRot})`;
+    } else {
+      document.getElementById('last-action-note').innerText = `${opponentName} holds serve — Stay in Rot ${currentRot} SR`;
+    }
+  }
+
+  checkHalfSetMilestone();
+  syncControlHighlights();
+  renderScoreboard();
+  renderServeCapUI();
+  renderCourt();
+}
+
+function undoLastPoint() {
+  if (historyStack.length === 0) return;
+  const prev = historyStack.pop();
+  currentSet = prev.set;
+  scores[currentSet].tigers = prev.tigers;
+  scores[currentSet].opp = prev.opp;
+  currentRot = prev.rot;
+  currentMode = prev.mode;
+  currentServeRun = prev.serveRun;
+  serveCapBannerVisible = prev.capBanner;
+  halfSetAlerted[currentSet] = prev.alerted;
+  halfSetDismissed[currentSet] = prev.dismissed;
+  document.getElementById('last-action-note').innerText = 'Undid last point';
+  syncControlHighlights();
+  updateAll();
+}
+
+function resetSetScore() {
+  historyStack.push({
+    set: currentSet,
+    tigers: scores[currentSet].tigers,
+    opp: scores[currentSet].opp,
+    rot: currentRot,
+    mode: currentMode,
+    serveRun: currentServeRun,
+    capBanner: serveCapBannerVisible,
+    alerted: halfSetAlerted[currentSet],
+    dismissed: halfSetDismissed[currentSet]
+  });
+  scores[currentSet] = { tigers: 0, opp: 0 };
+  setCompleted[currentSet] = false;
+  currentServeRun = 0;
+  serveCapBannerVisible = false;
+  halfSetAlerted[currentSet] = false;
+  halfSetDismissed[currentSet] = false;
+  if (currentSet === 2 || currentSet === 3) {
+    setInitialized[currentSet] = false;
+  }
+  currentRot = 1;
+  currentMode = 'serve';
+  document.getElementById('last-action-note').innerText = `Set ${currentSet} score reset to 0–0`;
+  syncControlHighlights();
+  updateAll();
+}
+
+function resetMatchScores() {
+  if (!confirm('Start a new match? This resets Set 1–3 scores, opponent name, and sub counts while keeping jersey numbers.')) return;
+  scores = { 1: { tigers: 0, opp: 0 }, 2: { tigers: 0, opp: 0 }, 3: { tigers: 0, opp: 0 } };
+  subCounts = { 1: 0, 2: 0, 3: 0 };
+  halfSetAlerted = { 1: false, 2: false, 3: false };
+  halfSetDismissed = { 1: false, 2: false, 3: false };
+  setInitialized = { 1: true, 2: false, 3: false };
+  setCompleted = { 1: false, 2: false, 3: false };
+  historyStack = [];
+  opponentName = 'Opponent';
+  document.getElementById('opp-name-input').value = 'Opponent';
+  document.getElementById('btn-opp-point').innerText = '+ Opponent Point';
+  currentSet = 1;
+  currentRot = 1;
+  currentMode = 'serve';
+  currentServeRun = 0;
+  serveCapBannerVisible = false;
+  document.getElementById('last-action-note').innerText = 'New match started — Set 1 ready';
+  syncControlHighlights();
+  updateAll();
+}
+
+function renderScoreboard() {
+  document.getElementById('score-tigers').innerText = scores[currentSet].tigers;
+  document.getElementById('score-opp').innerText = scores[currentSet].opp;
+  const pill = document.getElementById('serve-indicator');
+  if (currentMode === 'serve') {
+    pill.className = 'serve-pill pill-tigers';
+    pill.innerText = '🏐 Tigers Serving';
+  } else {
+    pill.className = 'serve-pill pill-opp';
+    pill.innerText = '🛡️ Serve Receive';
+  }
+
+  const endBtn = document.getElementById('end-set-btn');
+  if (currentSet < 3) {
+    endBtn.innerText = `🏁 End Set ${currentSet} → Set ${currentSet + 1}`;
+  } else {
+    endBtn.innerText = `🏁 Finish Match (Set 3)`;
+  }
+
+  const strip = document.getElementById('set-history-strip');
+  strip.innerHTML = [1, 2, 3].map(s => {
+    const t = scores[s].tigers;
+    const o = scores[s].opp;
+    let cls = 'set-chip';
+    let suffix = '';
+    if (setCompleted[s]) {
+      if (t > o) { cls += ' won'; suffix = ' W'; }
+      else if (o > t) { cls += ' lost'; suffix = ' L'; }
+    }
+    return `<span class="${cls}">S${s}: ${t}–${o}${suffix}</span>`;
+  }).join('');
+}
+
+function renderSubCounter() {
+  const count = subCounts[currentSet];
+  const pill = document.getElementById('sub-counter-pill');
+  pill.innerText = `Subs: ${count} / 12`;
+  pill.className = 'sub-counter-pill';
+  if (count >= 12) pill.classList.add('limit');
+  else if (count >= 10) pill.classList.add('warn');
+}
+
+function resetSubCount() {
+  subCounts[currentSet] = 0;
+  renderSubCounter();
+}
+
+function syncControlHighlights() {
+  [1, 2, 3].forEach(num => {
+    document.getElementById(`btn-set${num}`).classList.toggle('set-active', currentSet === num);
+  });
+  document.querySelectorAll('#rot-buttons button').forEach((b, i) => {
+    b.classList.toggle('active', i + 1 === currentRot);
+  });
+  document.getElementById('btn-serve').classList.toggle('mode-active', currentMode === 'serve');
+  document.getElementById('btn-sr').classList.toggle('mode-active', currentMode === 'sr');
+}
+
+function renderCourt() {
+  const court = document.getElementById('court');
+  const layout = PDF_LAYOUTS[currentRot];
+  const coords = layout[currentMode];
+  const arrows = layout.arrows[currentMode] || [];
+
+  document.getElementById('net-banner').innerText = `SET ${currentSet} — NET (ZONES 4 – 3 – 2)`;
+
+  let html = `
+    <svg class="court-grid-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.6)" stroke-width="0.6"/>
+      <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,0.35)" stroke-width="0.4"/>
+      <line x1="66.6" y1="0" x2="66.6" y2="100" stroke="rgba(255,255,255,0.35)" stroke-width="0.4"/>
+    </svg>
+    <div class="zone-watermark" style="left:16.6%; top:25%;">4</div>
+    <div class="zone-watermark" style="left:50%; top:25%;">3</div>
+    <div class="zone-watermark" style="left:83.3%; top:25%;">2</div>
+    <div class="zone-watermark" style="left:16.6%; top:75%;">5</div>
+    <div class="zone-watermark" style="left:50%; top:75%;">6</div>
+    <div class="zone-watermark" style="left:83.3%; top:75%;">1</div>
+  `;
+
+  if (arrows.length > 0) {
+    html += `<svg class="arrow-layer" viewBox="0 0 100 100" preserveAspectRatio="none">
+      <defs>
+        <marker id="arrowhead" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto">
+          <polygon points="0 0, 6 3, 0 6" fill="#ffffff"/>
+        </marker>
+        <marker id="arrowhead-start" markerWidth="6" markerHeight="6" refX="1" refY="3" orient="auto">
+          <polygon points="6 0, 0 3, 6 6" fill="#ffffff"/>
+        </marker>
+      </defs>`;
+    arrows.forEach(a => {
+      const startMarker = a.type === 'double' ? 'marker-start="url(#arrowhead-start)"' : '';
+      html += `<line x1="${a.x1}" y1="${a.y1}" x2="${a.x2}" y2="${a.y2}"
+        stroke="#ffffff" stroke-width="0.9" marker-end="url(#arrowhead)" ${startMarker} />`;
+    });
+    html += `</svg>`;
+  }
+
+  court.innerHTML = html;
+
+  const zonesMap = getActiveLineupForRot(currentRot);
+  let server = getPlayer(zonesMap[1]);
+  let frontSetter = [4, 3, 2].map(z => getPlayer(zonesMap[z])).find(p => p.pos === 'S');
+  let switchTag = (currentMode === 'sr' && layout.srSwitch) ? '<span class="sr-switch-badge">SR: SWITCH</span>' : '';
+
+  document.getElementById('rot-note').innerHTML =
+    `<strong>Server (Z1):</strong> ${formatName(server)} &nbsp;|&nbsp; <strong>Front Setter:</strong> ${frontSetter ? formatName(frontSetter) : 'None'} ${switchTag}`;
+
+  [1, 2, 3, 4, 5, 6].forEach(z => {
+    const p = getPlayer(zonesMap[z]);
+    const pos = coords[z];
+    const div = document.createElement('div');
+    div.className = `player-token ${p.core ? 'core' : ''} ${p.pos === 'S' ? 'setter' : ''}`;
+    div.style.left = pos.x + '%';
+    div.style.top = pos.y + '%';
+    div.innerHTML = `
+      <div class="p-role">${p.id}</div>
+      <div class="p-name">${formatName(p)}</div>
+      <div class="p-zone">Zone ${z}</div>
+    `;
+    court.appendChild(div);
+  });
+}
+
+function renderSubPairs() {
+  const container = document.getElementById('sub-pairs');
+  const activeLineup = getLineupZ1toZ6();
+  container.innerHTML = '';
+  pairs.forEach((pairObj, idx) => {
+    const pA = getPlayer(pairObj.ids[0]);
+    const pB = getPlayer(pairObj.ids[1]);
+    const onCourtA = activeLineup.includes(pA.id);
+    const onCourtB = activeLineup.includes(pB.id);
+
+    const row = document.createElement('div');
+    row.className = 'sub-row';
+    row.innerHTML = `
+      <div>
+        <strong>${pA.id} (${formatName(pA)})</strong> ${onCourtA ? '<span class="badge" style="background:#10b981;color:#0f172a;">IN</span>' : ''}
+        ↔
+        <strong>${pB.id} (${formatName(pB)})</strong> ${onCourtB ? '<span class="badge" style="background:#10b981;color:#0f172a;">IN</span>' : ''}
+      </div>
+      <button class="swap-btn" onclick="swapPair(${idx})">Sub</button>
+    `;
+    container.appendChild(row);
+  });
+}
+
+function swapPair(pairIdx) {
+  const activeLineup = getLineupZ1toZ6();
+  const [idA, idB] = pairs[pairIdx].ids;
+  const idxA = activeLineup.indexOf(idA);
+  const idxB = activeLineup.indexOf(idB);
+  if (idxA !== -1) {
+    activeLineup[idxA] = idB;
+    subCounts[currentSet] += 1;
+  } else if (idxB !== -1) {
+    activeLineup[idxB] = idA;
+    subCounts[currentSet] += 1;
+  }
+  saveState();
+  updateAll();
+}
+
+function swapMainPairs(skipServer = false) {
+  const zonesMap = getActiveLineupForRot(currentRot);
+  const currentServerId = zonesMap[1];
+  let swappedAny = 0;
+
+  pairs.forEach((pairObj) => {
+    if (!pairObj.main) return;
+    if (skipServer && pairObj.ids.includes(currentServerId)) {
+      return;
+    }
+    const activeLineup = getLineupZ1toZ6();
+    const [idA, idB] = pairObj.ids;
+    const idxA = activeLineup.indexOf(idA);
+    const idxB = activeLineup.indexOf(idB);
+    if (idxA !== -1) {
+      activeLineup[idxA] = idB;
+      swappedAny += 1;
+    } else if (idxB !== -1) {
+      activeLineup[idxB] = idA;
+      swappedAny += 1;
+    }
+  });
+
+  subCounts[currentSet] += swappedAny;
+  if (skipServer) {
+    const serverName = formatName(getPlayer(currentServerId));
+    document.getElementById('last-action-note').innerText = `Swapped ${swappedAny} pairs (kept server ${serverName} in Z1)`;
+  } else {
+    document.getElementById('last-action-note').innerText = `Swapped all ${swappedAny} main pairs`;
+  }
+  saveState();
+  updateAll();
+}
+
+function renderStarterSelects() {
+  const container = document.getElementById('starter-selects');
+  const activeLineup = getLineupZ1toZ6();
+  document.getElementById('starter-heading').innerText = `📋 Set ${currentSet} — Rotation 1 Starting Spots`;
+  
+  const syncBtn = document.getElementById('sync-prev-set-btn');
+  if (currentSet === 2 || currentSet === 3) {
+    syncBtn.style.display = 'block';
+    syncBtn.innerText = `🔄 Copy Current Set ${currentSet - 1} On-Court Lineup to Set ${currentSet}`;
+  } else {
+    syncBtn.style.display = 'none';
+  }
+
+  container.innerHTML = '';
+  const zoneOrder = [4, 3, 2, 5, 6, 1];
+  zoneOrder.forEach(z => {
+    const arrIdx = z - 1;
+    const currentId = activeLineup[arrIdx];
+    const wrap = document.createElement('div');
+    let options = ROSTER.map(p =>
+      `<option value="${p.id}" ${p.id === currentId ? 'selected' : ''}>${p.id}: ${formatName(p)}</option>`
+    ).join('');
+    wrap.innerHTML = `<label style="font-size:0.75rem;color:var(--muted);">Rot 1 - Zone ${z}</label>
+      <select onchange="changeStarter(${arrIdx}, this.value)">${options}</select>`;
+    container.appendChild(wrap);
+  });
+}
+
+function renderJerseyInputs() {
+  const container = document.getElementById('jersey-inputs');
+  container.innerHTML = '';
+  ROSTER.forEach((p, idx) => {
+    const div = document.createElement('div');
+    div.className = 'jersey-item';
+    div.innerHTML = `
+      <span><strong>${p.id}</strong> ${p.name}</span>
+      <input type="text" maxlength="3" placeholder="#" value="${p.num}" oninput="updateJersey(${idx}, this.value)">
+    `;
+    container.appendChild(div);
+  });
+}
+
+function updateJersey(rosterIdx, val) {
+  ROSTER[rosterIdx].num = val.trim();
+  saveState();
+  renderCourt();
+  renderSubPairs();
+  renderStarterSelects();
+}
+
+function changeStarter(arrIdx, newId) {
+  setLineups[currentSet][arrIdx] = newId;
+  saveState();
+  updateAll();
+}
+
+function resetAllData() {
+  if (confirm('Reset all jersey numbers and Set 1–3 lineups back to defaults?')) {
+    localStorage.removeItem('vb12u_roster');
+    localStorage.removeItem('vb12u_lineups');
+    localStorage.removeItem('vb12u_servecap');
+    ROSTER = JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+    setLineups = JSON.parse(JSON.stringify(DEFAULT_LINEUPS));
+    serveCapSettings = { enabled: false, max: 5 };
+    setInitialized = { 1: true, 2: false, 3: false };
+    setCompleted = { 1: false, 2: false, 3: false };
+    updateAll();
+  }
+}
+
+function selectSet(s) {
+  if ((s === 2 || s === 3) && !setInitialized[s] && scores[s].tigers === 0 && scores[s].opp === 0 && subCounts[s] === 0) {
+    syncFromPreviousSet(false, s);
+    document.getElementById('last-action-note').innerText = `Set ${s} started with Set ${s - 1} ending lineup`;
+  }
+  currentSet = s;
+  currentRot = 1;
+  currentMode = 'serve';
+  currentServeRun = 0;
+  serveCapBannerVisible = false;
+  syncControlHighlights();
+  updateAll();
+}
+
+function setRotation(r) {
+  currentRot = r;
+  currentMode = 'serve';
+  currentServeRun = 0;
+  serveCapBannerVisible = false;
+  syncControlHighlights();
+  renderScoreboard();
+  renderServeCapUI();
+  renderCourt();
+}
+
+function setMode(m) {
+  currentMode = m;
+  if (m === 'sr') {
+    currentServeRun = 0;
+    serveCapBannerVisible = false;
+  }
+  syncControlHighlights();
+  renderScoreboard();
+  renderServeCapUI();
+  renderCourt();
+}
+
+function updateAll() {
+  renderScoreboard();
+  renderServeCapUI();
+  renderHalfSetBanner();
+  renderSubCounter();
+  renderCourt();
+  renderSubPairs();
+  renderStarterSelects();
+  renderJerseyInputs();
+}
+
+updateAll();
+</script>
+</body>
+</html>
