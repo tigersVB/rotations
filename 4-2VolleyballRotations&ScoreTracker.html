@@ -156,9 +156,9 @@
   @media(min-width: 768px) {
   .layout-grid { grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr); }
 }
-  .court-wrap {
+ .court-wrap {
     background: var(--card); padding: 14px 14px 44px 14px; border-radius: 12px;
-    display: flex; flex-direction: column; align-items: center;
+    display: flex; flex-direction: column; align-items: center; min-width: 0;
   }
   .net {
     width: 100%; max-width: 560px; text-align: center; font-weight: 800;
@@ -175,8 +175,22 @@
     color: rgba(255,255,255,0.22); transform: translate(-50%, -50%);
     pointer-events: none; user-select: none;
   }
-  .court-grid-lines {
-    position: absolute; inset: 0; pointer-events: none;
+ .court-grid-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .court-line-h {
+    stroke: rgba(255, 255, 255, 0.65);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+  .court-line-v {
+    stroke: rgba(255, 255, 255, 0.38);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
   }
   .player-token {
     position: absolute; width: 96px; transform: translate(-50%, -50%);
@@ -193,7 +207,7 @@
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 4; overflow: visible;
   }
-  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .sidebar { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .panel { background: var(--card); padding: 14px; border-radius: 12px; }
   .panel h2 { font-size: 1rem; margin: 0 0 10px 0; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   
@@ -1000,9 +1014,9 @@ function renderCourt() {
 
   let html = `
     <svg class="court-grid-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.6)" stroke-width="0.6"/>
-      <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,0.35)" stroke-width="0.4"/>
-      <line x1="66.6" y1="0" x2="66.6" y2="100" stroke="rgba(255,255,255,0.35)" stroke-width="0.4"/>
+      <line class="court-line-h" x1="0" y1="50" x2="100" y2="50" />
+      <line class="court-line-v" x1="33.333" y1="0" x2="33.333" y2="100" />
+      <line class="court-line-v" x1="66.666" y1="0" x2="66.666" y2="100" />
     </svg>
     <div class="zone-watermark" style="left:16.6%; top:25%;">4</div>
     <div class="zone-watermark" style="left:50%; top:25%;">3</div>
