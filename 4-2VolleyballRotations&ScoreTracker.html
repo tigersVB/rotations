@@ -232,6 +232,15 @@
     padding: 6px; border-radius: 6px; font-size: 0.82rem; width: 100%; margin-top: 4px;
   }
   .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lineup-warning {
+    display: none; margin-top: 8px; padding: 8px 10px; border-radius: 6px;
+    background: rgba(239, 68, 68, 0.18); border: 1px solid var(--danger);
+    color: #fecaca; font-size: 0.78rem; font-weight: 700; line-height: 1.4;
+  }
+  .lineup-warning.visible { display: block; }
+  select.select-error {
+    border-color: var(--danger); background: rgba(127, 29, 29, 0.35);
+  }
   .jersey-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .jersey-item {
     display: flex; align-items: center; gap: 6px;
@@ -394,6 +403,7 @@
     <div class="panel">
       <h2 id="starter-heading">📋 Set 1 — Rotation 1 Starting Spots</h2>
       <div class="setup-grid" id="starter-selects"></div>
+      <div class="lineup-warning" id="lineup-warning"></div>
       <button class="sync-btn" id="sync-prev-set-btn" style="display:none;" onclick="syncFromPreviousSet(true)">🔄 Copy Current Set 1 On-Court Lineup</button>
     </div>
 
@@ -1144,11 +1154,48 @@ function swapMainPairs(skipServer = false) {
   updateAll();
 }
 
+function getLineupConflicts(lineup) {
+  const conflicts = [];
+  const badIds = new Set();
+
+  // 1. Check for duplicate players
+  const seen = {};
+  lineup.forEach((id, idx) => {
+    const zone = idx + 1;
+    if (seen[id]) {
+      seen[id].push(zone);
+      badIds.add(id);
+    } else {
+      seen[id] = [zone];
+    }
+  });
+  Object.keys(seen).forEach(id => {
+    if (seen[id].length > 1) {
+      const p = getPlayer(id);
+      conflicts.push(`Duplicate: <strong>${p ? formatName(p) : id}</strong> is in Zones ${seen[id].join(' & ')}.`);
+    }
+  });
+
+  // 2. Check for sub-pair conflicts (e.g., S1 and S4 both on court)
+  pairs.forEach(pairObj => {
+    const [idA, idB] = pairObj.ids;
+    if (lineup.includes(idA) && lineup.includes(idB)) {
+      badIds.add(idA);
+      badIds.add(idB);
+      const pA = getPlayer(idA);
+      const pB = getPlayer(idB);
+      conflicts.push(`Sub-pair conflict: <strong>${pA ? formatName(pA) : idA}</strong> & <strong>${pB ? formatName(pB) : idB}</strong> can't start together.`);
+    }
+  });
+
+  return { conflicts, badIds };
+}
+
 function renderStarterSelects() {
   const container = document.getElementById('starter-selects');
   const activeLineup = getLineupZ1toZ6();
   document.getElementById('starter-heading').innerText = `📋 Set ${currentSet} — Rotation 1 Starting Spots`;
-  
+
   const syncBtn = document.getElementById('sync-prev-set-btn');
   if (currentSet === 2 || currentSet === 3) {
     syncBtn.style.display = 'block';
@@ -1157,19 +1204,31 @@ function renderStarterSelects() {
     syncBtn.style.display = 'none';
   }
 
+  const { conflicts, badIds } = getLineupConflicts(activeLineup);
+
   container.innerHTML = '';
   const zoneOrder = [4, 3, 2, 5, 6, 1];
   zoneOrder.forEach(z => {
     const arrIdx = z - 1;
     const currentId = activeLineup[arrIdx];
+    const hasErr = badIds.has(currentId) ? 'select-error' : '';
     const wrap = document.createElement('div');
     let options = ROSTER.map(p =>
       `<option value="${p.id}" ${p.id === currentId ? 'selected' : ''}>${p.id}: ${formatName(p)}</option>`
     ).join('');
     wrap.innerHTML = `<label style="font-size:0.75rem;color:var(--muted);">Rot 1 - Zone ${z}</label>
-      <select onchange="changeStarter(${arrIdx}, this.value)">${options}</select>`;
+      <select class="${hasErr}" onchange="changeStarter(${arrIdx}, this.value)">${options}</select>`;
     container.appendChild(wrap);
   });
+
+  const warnBox = document.getElementById('lineup-warning');
+  if (conflicts.length > 0) {
+    warnBox.innerHTML = '⚠️ ' + conflicts.join('<br>⚠️ ');
+    warnBox.classList.add('visible');
+  } else {
+    warnBox.innerHTML = '';
+    warnBox.classList.remove('visible');
+  }
 }
 
 function renderJerseyInputs() {
