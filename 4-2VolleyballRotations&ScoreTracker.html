@@ -410,11 +410,11 @@ const DEFAULT_ROSTER = [
   { id: 'OH1', name: 'Maci', pos: 'OH', core: true, num: '' },
   { id: 'OH2', name: 'Ella', pos: 'OH', num: '' },
   { id: 'OH3', name: 'Kennedy', pos: 'OH', num: '' },
-  { id: 'OH4', name: 'Player OH4', pos: 'OH', num: '' },
   { id: 'M1', name: 'Mikayla', pos: 'M', core: true, num: '' },
   { id: 'M2', name: 'Sophia', pos: 'M', num: '' },
   { id: 'M3', name: 'Zoey', pos: 'M', num: '' },
-  { id: 'M4', name: 'MacKenzie O.', pos: 'M', num: '' }
+  { id: 'M4', name: 'MacKenzie O.', pos: 'M', num: '' },
+  { id: 'OH4', name: 'Player OH4', pos: 'OH', num: '' },
 ];
 
 const DEFAULT_LINEUPS = {
@@ -423,11 +423,15 @@ const DEFAULT_LINEUPS = {
   3: ['OH3', 'S3', 'M1', 'OH1', 'S1', 'M3']
 };
 
+let ROSTER = JSON.parse(localStorage.getItem('vb12u_roster')) || JSON.parse(JSON.stringify(DEFAULT_ROSTER));
 DEFAULT_ROSTER.forEach(defPlayer => {
   if (!ROSTER.some(p => p.id === defPlayer.id)) {
     ROSTER.push(JSON.parse(JSON.stringify(defPlayer)));
   }
 });
+
+let setLineups = JSON.parse(localStorage.getItem('vb12u_lineups')) || JSON.parse(JSON.stringify(DEFAULT_LINEUPS));
+let serveCapSettings = JSON.parse(localStorage.getItem('vb12u_servecap')) || { enabled: false, max: 5 };
 
 let opponentName = 'Opponent';
 let currentSet = 1;
@@ -452,9 +456,9 @@ let pairs = [
   { ids: ['S1', 'S4'], main: true },
   { ids: ['S3', 'S2'], main: true },
   { ids: ['OH3', 'OH2'], main: true },
-  { ids: ['OH1', 'OH4'], main: false },
   { ids: ['M3', 'M2'], main: true },
-  { ids: ['M1', 'M4'], main: false }
+  { ids: ['M1', 'M4'], main: false },
+  { ids: ['OH1', 'OH4'], main: false }
 ];
 
 const PDF_LAYOUTS = {
