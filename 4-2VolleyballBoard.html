@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>12U Tigers Volleyball 4-2 Lineup & Live Scoreboard</title>
+<title>12U Tigers 4-2 Lineup & Live Scoreboard</title>
 <style>
   :root {
     --bg: #0f172a;
@@ -153,18 +153,20 @@
   .layout-grid {
     display: grid; grid-template-columns: 1fr; gap: 16px; max-width: 980px; margin: 0 auto;
   }
-  @media(min-width: 768px) { .layout-grid { grid-template-columns: 1.4fr 1fr; } }
-  .court-wrap {
+  @media(min-width: 768px) {
+  .layout-grid { grid-template-columns: minmax(0, 1.85fr) minmax(260px, 1fr); }
+}
+ .court-wrap {
     background: var(--card); padding: 14px 14px 44px 14px; border-radius: 12px;
-    display: flex; flex-direction: column; align-items: center;
+    display: flex; flex-direction: column; align-items: center; min-width: 0;
   }
   .net {
-    width: 100%; max-width: 440px; text-align: center; font-weight: 800;
+    width: 100%; max-width: 560px; text-align: center; font-weight: 800;
     letter-spacing: 3px; padding: 6px; background: #0f172a; border-radius: 6px 6px 0 0;
     border-bottom: 4px solid white; font-size: 0.85rem;
   }
   .court {
-    position: relative; width: 100%; max-width: 440px; height: 420px;
+    position: relative; width: 100%; max-width: 560px; height: 420px;
     background: var(--court); border: 4px solid var(--court-line); border-top: none;
     border-radius: 0 0 6px 6px; overflow: visible;
   }
@@ -173,8 +175,22 @@
     color: rgba(255,255,255,0.22); transform: translate(-50%, -50%);
     pointer-events: none; user-select: none;
   }
-  .court-grid-lines {
-    position: absolute; inset: 0; pointer-events: none;
+ .court-grid-lines {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+  .court-line-h {
+    stroke: rgba(255, 255, 255, 0.65);
+    stroke-width: 2px;
+    vector-effect: non-scaling-stroke;
+  }
+  .court-line-v {
+    stroke: rgba(255, 255, 255, 0.38);
+    stroke-width: 1.5px;
+    vector-effect: non-scaling-stroke;
   }
   .player-token {
     position: absolute; width: 96px; transform: translate(-50%, -50%);
@@ -191,7 +207,7 @@
     position: absolute; inset: 0; width: 100%; height: 100%;
     pointer-events: none; z-index: 4; overflow: visible;
   }
-  .sidebar { display: flex; flex-direction: column; gap: 12px; }
+  .sidebar { display: flex; flex-direction: column; gap: 12px; min-width: 0; }
   .panel { background: var(--card); padding: 14px; border-radius: 12px; }
   .panel h2 { font-size: 1rem; margin: 0 0 10px 0; color: var(--accent); display: flex; justify-content: space-between; align-items: center; gap: 6px; }
   
@@ -216,15 +232,34 @@
     padding: 6px; border-radius: 6px; font-size: 0.82rem; width: 100%; margin-top: 4px;
   }
   .setup-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .lineup-warning {
+    display: none; margin-top: 8px; padding: 8px 10px; border-radius: 6px;
+    background: rgba(239, 68, 68, 0.18); border: 1px solid var(--danger);
+    color: #fecaca; font-size: 0.78rem; font-weight: 700; line-height: 1.4;
+  }
+  .lineup-warning.visible { display: block; }
+  select.select-error {
+    border-color: var(--danger); background: rgba(127, 29, 29, 0.35);
+  }
   .jersey-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
   .jersey-item {
-    display: flex; align-items: center; justify-content: space-between;
+    display: flex; align-items: center; gap: 6px;
     background: #0f172a; padding: 5px 8px; border-radius: 6px; border: 1px solid #334155;
     font-size: 0.8rem;
   }
-  .jersey-item input {
-    width: 44px; background: #1e293b; color: white; border: 1px solid #475569;
+  .jersey-item strong {
+    min-width: 28px; color: var(--accent);
+  }
+  .jersey-item .name-input {
+    flex: 1; min-width: 0; background: #1e293b; color: white; border: 1px solid #475569;
+    border-radius: 4px; padding: 3px 6px; font-size: 0.8rem; font-weight: 600;
+  }
+  .jersey-item .num-input {
+    width: 40px; background: #1e293b; color: white; border: 1px solid #475569;
     border-radius: 4px; padding: 3px 4px; text-align: center; font-weight: 700; font-size: 0.82rem;
+  }
+  .jersey-item input:focus {
+    outline: none; border-color: var(--accent);
   }
   .badge { font-size: 0.68rem; padding: 2px 5px; border-radius: 4px; background: #334155; }
   .sr-switch-badge {
@@ -346,7 +381,7 @@
   <div class="court-wrap">
     <div class="net" id="net-banner">SET 1 — NET (ZONES 4 – 3 – 2)</div>
     <div class="court" id="court"></div>
-    <div style="margin-top:36px; font-size:0.85rem; color:var(--text); text-align:center;" id="rot-note"></div>
+    <div style="margin-top:52px; font-size:0.85rem; color:var(--text); text-align:center;" id="rot-note"></div>
   </div>
 
   <div class="sidebar">
@@ -368,12 +403,13 @@
     <div class="panel">
       <h2 id="starter-heading">📋 Set 1 — Rotation 1 Starting Spots</h2>
       <div class="setup-grid" id="starter-selects"></div>
+      <div class="lineup-warning" id="lineup-warning"></div>
       <button class="sync-btn" id="sync-prev-set-btn" style="display:none;" onclick="syncFromPreviousSet(true)">🔄 Copy Current Set 1 On-Court Lineup</button>
     </div>
 
     <div class="panel">
       <h2>
-        <span>👕 Jersey Numbers (Auto-Saved)</span>
+        <span>👕 Roster Names & Jerseys (Auto-Saved)</span>
         <button class="reset-btn" onclick="resetAllData()">Reset Defaults</button>
       </h2>
       <div class="jersey-grid" id="jersey-inputs"></div>
@@ -393,17 +429,18 @@
 
 <script>
 const DEFAULT_ROSTER = [
-  { id: 'S1', name: 'Georgia', pos: 'S', num: '' },
-  { id: 'S2', name: 'Macey', pos: 'S', num: '' },
-  { id: 'S3', name: 'Mackenzie E.', pos: 'S', num: '' },
-  { id: 'S4', name: 'Ruby', pos: 'S', num: '' },
-  { id: 'OH1', name: 'Maci', pos: 'OH', core: true, num: '' },
-  { id: 'OH2', name: 'Ella', pos: 'OH', num: '' },
-  { id: 'OH3', name: 'Kennedy', pos: 'OH', num: '' },
-  { id: 'M1', name: 'Mikayla', pos: 'M', core: true, num: '' },
-  { id: 'M2', name: 'Sophia', pos: 'M', num: '' },
-  { id: 'M3', name: 'Zoey', pos: 'M', num: '' },
-  { id: 'M4', name: 'MacKenzie O.', pos: 'M', num: '' }
+  { id: 'S1', name: 'PlayerS1', pos: 'S', num: '' },
+  { id: 'S2', name: 'PlayerS2', pos: 'S', num: '' },
+  { id: 'S3', name: 'PlaterS3', pos: 'S', num: '' },
+  { id: 'S4', name: 'PlayerS5', pos: 'S', num: '' },
+  { id: 'OH1', name: 'PlayerOH1', pos: 'OH', core: true, num: '' },
+  { id: 'OH2', name: 'PlayerOH2', pos: 'OH', num: '' },
+  { id: 'OH3', name: 'PlayerOH3', pos: 'OH', num: '' },
+  { id: 'M1', name: 'playerM1', pos: 'M', core: true, num: '' },
+  { id: 'M2', name: 'PlayerM2', pos: 'M', num: '' },
+  { id: 'M3', name: 'PlayerM3', pos: 'M', num: '' },
+  { id: 'M4', name: 'PlayerM4', pos: 'M', num: '' },
+  { id: 'OH4', name: 'PlayerOH4', pos: 'OH', num: '' }
 ];
 
 const DEFAULT_LINEUPS = {
@@ -413,6 +450,12 @@ const DEFAULT_LINEUPS = {
 };
 
 let ROSTER = JSON.parse(localStorage.getItem('vb12u_roster')) || JSON.parse(JSON.stringify(DEFAULT_ROSTER));
+DEFAULT_ROSTER.forEach(defPlayer => {
+  if (!ROSTER.some(p => p.id === defPlayer.id)) {
+    ROSTER.push(JSON.parse(JSON.stringify(defPlayer)));
+  }
+});
+
 let setLineups = JSON.parse(localStorage.getItem('vb12u_lineups')) || JSON.parse(JSON.stringify(DEFAULT_LINEUPS));
 let serveCapSettings = JSON.parse(localStorage.getItem('vb12u_servecap')) || { enabled: false, max: 5 };
 
@@ -440,17 +483,18 @@ let pairs = [
   { ids: ['S3', 'S2'], main: true },
   { ids: ['OH3', 'OH2'], main: true },
   { ids: ['M3', 'M2'], main: true },
-  { ids: ['M1', 'M4'], main: false }
+  { ids: ['M1', 'M4'], main: false },
+  { ids: ['OH1', 'OH4'], main: false }
 ];
 
 const PDF_LAYOUTS = {
   1: {
-    serve: { 4: { x: 17, y: 18 }, 3: { x: 46, y: 18 }, 2: { x: 68, y: 18 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    serve: { 4: { x: 17, y: 18 }, 3: { x: 46, y: 18 }, 2: { x: 78, y: 18 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 98 } },
     sr: { 4: { x: 35, y: 34 }, 3: { x: 64, y: 34 }, 2: { x: 68, y: 12 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
     arrows: { serve: [], sr: [] }
   },
   2: {
-    serve: { 4: { x: 17, y: 15 }, 3: { x: 25, y: 34 }, 2: { x: 52, y: 34 }, 5: { x: 17, y: 72 }, 6: { x: 54, y: 58 }, 1: { x: 83, y: 106 } },
+    serve: { 4: { x: 17, y: 15 }, 3: { x: 25, y: 34 }, 2: { x: 52, y: 34 }, 5: { x: 17, y: 72 }, 6: { x: 54, y: 58 }, 1: { x: 83, y: 98 } },
     sr: { 4: { x: 17, y: 13 }, 3: { x: 35, y: 35 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
     arrows: {
       serve: [{ x1: 29, y1: 15, x2: 72, y2: 15, type: 'single' }],
@@ -458,7 +502,7 @@ const PDF_LAYOUTS = {
     }
   },
   3: {
-    serve: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 15 }, 2: { x: 66, y: 35 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    serve: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 15 }, 2: { x: 66, y: 35 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 98 } },
     sr: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 13 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 58 }, 1: { x: 83, y: 74 } },
     arrows: {
       serve: [
@@ -470,12 +514,12 @@ const PDF_LAYOUTS = {
     srSwitch: true
   },
   4: {
-    serve: { 4: { x: 17, y: 18 }, 3: { x: 46, y: 18 }, 2: { x: 68, y: 18 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    serve: { 4: { x: 17, y: 18 }, 3: { x: 46, y: 18 }, 2: { x: 78, y: 18 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 98 } },
     sr: { 4: { x: 35, y: 34 }, 3: { x: 64, y: 34 }, 2: { x: 68, y: 12 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
     arrows: { serve: [], sr: [] }
   },
   5: {
-    serve: { 4: { x: 17, y: 15 }, 3: { x: 25, y: 34 }, 2: { x: 52, y: 34 }, 5: { x: 17, y: 72 }, 6: { x: 54, y: 58 }, 1: { x: 83, y: 106 } },
+    serve: { 4: { x: 17, y: 15 }, 3: { x: 25, y: 34 }, 2: { x: 52, y: 34 }, 5: { x: 17, y: 72 }, 6: { x: 54, y: 58 }, 1: { x: 83, y: 98 } },
     sr: { 4: { x: 17, y: 13 }, 3: { x: 35, y: 35 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 62 }, 1: { x: 83, y: 74 } },
     arrows: {
       serve: [{ x1: 29, y1: 15, x2: 72, y2: 15, type: 'single' }],
@@ -483,7 +527,7 @@ const PDF_LAYOUTS = {
     }
   },
   6: {
-    serve: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 15 }, 2: { x: 66, y: 35 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 106 } },
+    serve: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 15 }, 2: { x: 66, y: 35 }, 5: { x: 17, y: 58 }, 6: { x: 50, y: 68 }, 1: { x: 83, y: 98 } },
     sr: { 4: { x: 35, y: 35 }, 3: { x: 50, y: 13 }, 2: { x: 64, y: 35 }, 5: { x: 17, y: 74 }, 6: { x: 50, y: 58 }, 1: { x: 83, y: 74 } },
     arrows: {
       serve: [
@@ -507,7 +551,8 @@ function getPlayer(id) {
 }
 
 function formatName(p) {
-  return p.num ? `#${p.num} ${p.name}` : p.name;
+  const displayName = (p.name && p.name.trim()) ? p.name.trim() : p.id;
+  return p.num ? `#${p.num} ${displayName}` : displayName;
 }
 
 function getLineupZ1toZ6() {
@@ -979,9 +1024,9 @@ function renderCourt() {
 
   let html = `
     <svg class="court-grid-lines" viewBox="0 0 100 100" preserveAspectRatio="none">
-      <line x1="0" y1="50" x2="100" y2="50" stroke="rgba(255,255,255,0.6)" stroke-width="0.6"/>
-      <line x1="33.3" y1="0" x2="33.3" y2="100" stroke="rgba(255,255,255,0.35)" stroke-width="0.4"/>
-      <line x1="66.6" y1="0" x2="66.6" y2="100" stroke="rgba(255,255,255,0.35)" stroke-width="0.4"/>
+      <line class="court-line-h" x1="0" y1="50" x2="100" y2="50" />
+      <line class="court-line-v" x1="33.333" y1="0" x2="33.333" y2="100" />
+      <line class="court-line-v" x1="66.666" y1="0" x2="66.666" y2="100" />
     </svg>
     <div class="zone-watermark" style="left:16.6%; top:25%;">4</div>
     <div class="zone-watermark" style="left:50%; top:25%;">3</div>
@@ -1109,11 +1154,48 @@ function swapMainPairs(skipServer = false) {
   updateAll();
 }
 
+function getLineupConflicts(lineup) {
+  const conflicts = [];
+  const badIds = new Set();
+
+  // 1. Check for duplicate players
+  const seen = {};
+  lineup.forEach((id, idx) => {
+    const zone = idx + 1;
+    if (seen[id]) {
+      seen[id].push(zone);
+      badIds.add(id);
+    } else {
+      seen[id] = [zone];
+    }
+  });
+  Object.keys(seen).forEach(id => {
+    if (seen[id].length > 1) {
+      const p = getPlayer(id);
+      conflicts.push(`Duplicate: <strong>${p ? formatName(p) : id}</strong> is in Zones ${seen[id].join(' & ')}.`);
+    }
+  });
+
+  // 2. Check for sub-pair conflicts (e.g., S1 and S4 both on court)
+  pairs.forEach(pairObj => {
+    const [idA, idB] = pairObj.ids;
+    if (lineup.includes(idA) && lineup.includes(idB)) {
+      badIds.add(idA);
+      badIds.add(idB);
+      const pA = getPlayer(idA);
+      const pB = getPlayer(idB);
+      conflicts.push(`Sub-pair conflict: <strong>${pA ? formatName(pA) : idA}</strong> & <strong>${pB ? formatName(pB) : idB}</strong> can't start together.`);
+    }
+  });
+
+  return { conflicts, badIds };
+}
+
 function renderStarterSelects() {
   const container = document.getElementById('starter-selects');
   const activeLineup = getLineupZ1toZ6();
   document.getElementById('starter-heading').innerText = `📋 Set ${currentSet} — Rotation 1 Starting Spots`;
-  
+
   const syncBtn = document.getElementById('sync-prev-set-btn');
   if (currentSet === 2 || currentSet === 3) {
     syncBtn.style.display = 'block';
@@ -1122,19 +1204,31 @@ function renderStarterSelects() {
     syncBtn.style.display = 'none';
   }
 
+  const { conflicts, badIds } = getLineupConflicts(activeLineup);
+
   container.innerHTML = '';
   const zoneOrder = [4, 3, 2, 5, 6, 1];
   zoneOrder.forEach(z => {
     const arrIdx = z - 1;
     const currentId = activeLineup[arrIdx];
+    const hasErr = badIds.has(currentId) ? 'select-error' : '';
     const wrap = document.createElement('div');
     let options = ROSTER.map(p =>
       `<option value="${p.id}" ${p.id === currentId ? 'selected' : ''}>${p.id}: ${formatName(p)}</option>`
     ).join('');
     wrap.innerHTML = `<label style="font-size:0.75rem;color:var(--muted);">Rot 1 - Zone ${z}</label>
-      <select onchange="changeStarter(${arrIdx}, this.value)">${options}</select>`;
+      <select class="${hasErr}" onchange="changeStarter(${arrIdx}, this.value)">${options}</select>`;
     container.appendChild(wrap);
   });
+
+  const warnBox = document.getElementById('lineup-warning');
+  if (conflicts.length > 0) {
+    warnBox.innerHTML = '⚠️ ' + conflicts.join('<br>⚠️ ');
+    warnBox.classList.add('visible');
+  } else {
+    warnBox.innerHTML = '';
+    warnBox.classList.remove('visible');
+  }
 }
 
 function renderJerseyInputs() {
@@ -1144,11 +1238,20 @@ function renderJerseyInputs() {
     const div = document.createElement('div');
     div.className = 'jersey-item';
     div.innerHTML = `
-      <span><strong>${p.id}</strong> ${p.name}</span>
-      <input type="text" maxlength="3" placeholder="#" value="${p.num}" oninput="updateJersey(${idx}, this.value)">
+      <strong>${p.id}</strong>
+      <input type="text" class="name-input" placeholder="Player name" value="${p.name}" oninput="updatePlayerName(${idx}, this.value)">
+      <input type="text" class="num-input" maxlength="3" placeholder="#" value="${p.num}" oninput="updateJersey(${idx}, this.value)">
     `;
     container.appendChild(div);
   });
+}
+
+function updatePlayerName(rosterIdx, val) {
+  ROSTER[rosterIdx].name = val;
+  saveState();
+  renderCourt();
+  renderSubPairs();
+  renderStarterSelects();
 }
 
 function updateJersey(rosterIdx, val) {
@@ -1158,7 +1261,6 @@ function updateJersey(rosterIdx, val) {
   renderSubPairs();
   renderStarterSelects();
 }
-
 function changeStarter(arrIdx, newId) {
   setLineups[currentSet][arrIdx] = newId;
   saveState();
