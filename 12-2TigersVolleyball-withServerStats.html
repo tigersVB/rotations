@@ -241,6 +241,16 @@
   }
   .player-token.core { border-color: var(--core); }
   .player-token.setter { background: #1d4ed8; }
+  .player-token.core { border-color: var(--core); }
+  .player-token.setter { background: #1d4ed8; }
+  .player-token.pos-L {
+    background: #facc15;
+    color: #0f172a;
+    border: 3px solid #ffffff;
+    box-shadow: 0 0 10px rgba(250, 204, 21, 0.55);
+  }
+  .player-token.pos-L .p-role { color: #0f172a; }
+  .player-token.pos-L .p-zone { color: #1e293b; }
   .p-role { font-size: 0.66rem; font-weight: 700; color: var(--accent); text-transform: uppercase; }
   .p-name { font-size: 0.8rem; font-weight: 800; margin: 1px 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .p-zone { font-size: 0.62rem; color: var(--muted); }
@@ -508,6 +518,8 @@ const DEFAULT_ROSTER = [
   { id: 'M2', name: 'PlayerM2', pos: 'M', num: '' },
   { id: 'M3', name: 'PlayerM3', pos: 'M', num: '' },
   { id: 'M4', name: 'PlayerM4', pos: 'M', num: '' }
+  { id: 'L1', name: 'Libero1', pos: 'L', num: '' },
+  { id: 'L2', name: 'Libero2', pos: 'L', num: '' }
 ];
 
 const DEFAULT_LINEUPS = {
@@ -1463,7 +1475,7 @@ function renderCourt() {
     const p = getPlayer(zonesMap[z]);
     const pos = coords[z];
     const div = document.createElement('div');
-    div.className = `player-token ${p.core ? 'core' : ''} ${p.pos === 'S' ? 'setter' : ''}`;
+    div.className = `player-token ${p.core ? 'core' : ''} ${p.pos === 'S' ? 'setter' : ''} ${p.pos === 'L' ? 'pos-L' : ''}`;
     div.style.left = pos.x + '%';
     div.style.top = pos.y + '%';
     div.innerHTML = `
@@ -1478,39 +1490,83 @@ function renderCourt() {
 function renderSubPairs() {
   const container = document.getElementById('sub-pairs');
   const activeLineup = getLineupZ1toZ6();
-  const setServes = serveStats[currentSet] || {};
   container.innerHTML = '';
 
   const hasServed = (id) => servedCycle.includes(id);
+  const benchedEntries = [];
 
   pairs.forEach((pairObj, idx) => {
-    const pA = getPlayer(pairObj.ids[0]);
-    const pB = getPlayer(pairObj.ids[1]);
-    const onCourtA = activeLineup.includes(pA.id);
-    const onCourtB = activeLineup.includes(pB.id);
-    const servedA = hasServed(pA.id);
-    const servedB = hasServed(pB.id);
+    const [idA, idB] = pairObj.ids;
+    const onCourtA = activeLineup.includes(idA);
+    const onCourtB = activeLineup.includes(idB);
 
-    const badgeA = onCourtA
-      ? '<span class="badge" style="background:#10b981;color:#0f172a;">IN</span>'
-      : (!servedA ? '<span class="not-played-badge">NO SERVE</span>' : '');
-    const badgeB = onCourtB
-      ? '<span class="badge" style="background:#10b981;color:#0f172a;">IN</span>'
-      : (!servedB ? '<span class="not-played-badge">NO SERVE</span>' : '');
+    if (!onCourtA) {
+      benchedEntries.push({ benchId: idA, defaultPartnerId: idB, pairIdx: idx });
+    }
+    if (!onCourtB) {
+      benchedEntries.push({ benchId: idB, defaultPartnerId: idA, pairIdx: idx });
+    }
+  });
+
+  if (benchedEntries.length === 0) {
+    container.innerHTML = '<div style="color:var(--muted); font-size:0.82rem;">No benched players in pairs.</div>';
+    return;
+  }
+
+  benchedEntries.forEach(({ benchId, defaultPartnerId }) => {
+    const pBench = getPlayer(benchId);
+    const served = hasServed(benchId);
+    const nameClass = !served ? 'not-played-name' : '';
 
     const row = document.createElement('div');
     row.className = 'sub-row';
     row.innerHTML = `
       <div>
-        <strong class="${!servedA ? 'not-played-name' : ''}">${pA.id} (${formatName(pA)})</strong> ${badgeA}
-        ↔
-        <strong class="${!servedB ? 'not-played-name' : ''}">${pB.id} (${formatName(pB)})</strong> ${badgeB}
+        <strong class="${nameClass}">${pBench.id} (${formatName(pBench)})</strong>
+        <span style="color:var(--muted); font-size:0.75rem;"> ↔ ${defaultPartnerId}</span>
       </div>
-      <button class="swap-btn" onclick="swapPair(${idx})">Sub</button>
+      <button class="swap-btn" onclick="promptSubForBenchPlayer('${benchId}', '${defaultPartnerId}')">Sub</button>
     `;
     container.appendChild(row);
   });
 }
+
+function promptSubForBenchPlayer(benchId, defaultPartnerId) {
+  const activeLineup = getLineupZ1toZ6();
+  const optionsText = activeLineup
+    .map(id => {
+      const p = getPlayer(id);
+      const marker = id === defaultPartnerId ? ' (default pair)' : '';
+      return `${id} - ${formatName(p)}${marker}`;
+    })
+    .join('\n');
+
+  const choice = prompt(
+    `Sub ${benchId} (${formatName(getPlayer(benchId))}) in for who?\nEnter a player ID (default: ${defaultPartnerId}):\n\n${optionsText}`,
+    defaultPartnerId
+  );
+
+  if (!choice) return;
+  const targetId = choice.trim().toUpperCase();
+
+  if (!activeLineup.includes(targetId)) {
+    alert(`${targetId} is not currently on the court.`);
+    return;
+  }
+
+  // Swap targetId on the court with benchId in setLineups[currentSet]
+  const lineup = setLineups[currentSet];
+  const zoneIdx = lineup.indexOf(targetId);
+  if (zoneIdx === -1) return;
+
+  // Keep pairs/subCounts/history consistent if your app uses a helper; otherwise direct swap:
+  lineup[zoneIdx] = benchId;
+  subCounts[currentSet] = (subCounts[currentSet] || 0) + 1;
+  saveState();
+  updateAll();
+}
+
+promptSubForBenchPlayer(benchId, defaultPartnerId)
 
 function swapPair(pairIdx) {
   const activeLineup = getLineupZ1toZ6();
@@ -1647,8 +1703,8 @@ function renderJerseyInputs() {
     div.className = 'jersey-item';
     div.innerHTML = `
       <strong>${p.id}</strong>
-      <input type="text" class="name-input" placeholder="Player name" value="${p.name}" oninput="updatePlayerName(${idx}, this.value)">
-      <input type="text" class="num-input" maxlength="3" placeholder="#" value="${p.num}" oninput="updateJersey(${idx}, this.value)">
+      <input type="text" class="name-input" placeholder="Player name" value="${p.name}" onfocus="this.select()" oninput="updatePlayerName(${idx}, this.value)">
+      <input type="text" class="num-input" maxlength="3" placeholder="#" value="${p.num}" onfocus="this.select()" oninput="updateJersey(${idx}, this.value)">
     `;
     container.appendChild(div);
   });
